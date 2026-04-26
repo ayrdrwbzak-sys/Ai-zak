@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI-ZAK">
+<meta name="description" content="AI-ZAK — بوابة الذكاء الاصطناعي">
+<title>AI-ZAK</title>
+
+<script>
+/* PWA Manifest via blob */
+(function(){
+  var manifest = {
+    name:"AI-ZAK — بوابة الذكاء الاصطناعي",
+    short_name:"AI-ZAK",
+    description:"جميع مواقع الذكاء الاصطناعي في مكان واحد",
+    start_url:"./",display:"standalone",
+    background_color:"#07080f",theme_color:"#4f6eff",
+    orientation:"portrait-primary",lang:"ar",
+    icons:[{
+      src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%2307080f'/%3E%3Ccircle cx='256' cy='220' r='100' fill='%234f6eff' opacity='.15'/%3E%3Ccircle cx='256' cy='220' r='70' fill='%234f6eff' opacity='.3'/%3E%3Ctext x='256' y='250' text-anchor='middle' font-size='90' font-family='Arial' fill='white'%3E%F0%9F%A4%96%3C/text%3E%3Ctext x='256' y='390' text-anchor='middle' font-size='72' font-weight='900' font-family='Arial Black' fill='%234f6eff'%3EZAK%3C/text%3E%3C/svg%3E",
+      sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"
+    }]
+  };
+  var blob = new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+  var lnk  = document.createElement('link');
+  lnk.rel  = 'manifest';
+  lnk.href = URL.createObjectURL(blob);
+  document.head.appendChild(lnk);
+})();
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Exo+2:wght@300;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#07080f;--surface:#0d1020;--surface2:#131628;
+  --border:rgba(100,120,255,0.15);
+  --accent:#4f6eff;--accent2:#a259ff;--accent3:#00e5ff;
+  --chat:#00e5ff;--video:#ff4fa3;--code:#39ff85;--other:#ffb347;
+  --text:#e8ecff;--muted:#6b7aad;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+  padding-top:var(--safe-top);
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%,rgba(79,110,255,.1) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 35% at 80% 80%,rgba(162,89,255,.08) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 60% 30%,rgba(0,229,255,.05) 0%,transparent 50%);
+}
+
+/* ── INSTALL BANNER ── */
+#install-banner{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:500;
+  background:linear-gradient(135deg,#0d1020,#131628);
+  border-top:1px solid var(--border);
+  padding:14px 18px calc(14px + var(--safe-bottom));
+  flex-direction:row;align-items:center;gap:12px;
+  box-shadow:0 -8px 32px rgba(0,0,0,.6);
+  animation:slideUp .4s ease;
+}
+#install-banner.show{display:flex;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.ib-icon{font-size:34px;flex-shrink:0;}
+.ib-text{flex:1;}
+.ib-text strong{font-size:13px;display:block;margin-bottom:2px;}
+.ib-text span{font-size:11px;color:var(--muted);}
+.ib-btns{display:flex;flex-direction:column;gap:6px;}
+.btn-install{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;padding:8px 16px;border-radius:8px;
+  cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;
+  white-space:nowrap;transition:all .2s;
+}
+.btn-install:active{transform:scale(.96);}
+.btn-dismiss{
+  background:none;border:1px solid var(--border);color:var(--muted);
+  padding:6px 16px;border-radius:8px;cursor:pointer;
+  font-family:'Cairo',sans-serif;font-size:11px;white-space:nowrap;
+}
+
+/* ── OVERLAY ── */
+#overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.6);z-index:200;
+  backdrop-filter:blur(3px);cursor:pointer;
+}
+#overlay.open{display:block;}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  position:fixed;top:0;right:0;width:270px;height:100vh;
+  background:rgba(8,10,24,.98);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;z-index:300;
+  backdrop-filter:blur(24px);
+  transform:translateX(110%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;
+}
+#sidebar.open{transform:translateX(0);}
+.sb-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(18px + var(--safe-top)) 18px 14px;
+  border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.logo-title{
+  font-family:'Exo 2',sans-serif;font-size:22px;font-weight:900;letter-spacing:3px;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.logo-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.sb-close{
+  background:none;border:none;color:var(--muted);font-size:20px;
+  cursor:pointer;padding:4px 8px;transition:color .2s;line-height:1;flex-shrink:0;
+}
+.sb-close:hover{color:var(--text);}
+.lang-row{
+  display:flex;gap:6px;padding:10px 12px;
+  border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.lang-btn{
+  flex:1;padding:7px 2px;border-radius:8px;border:1px solid var(--border);
+  background:none;color:var(--muted);font-size:12px;font-weight:700;
+  cursor:pointer;transition:all .2s;font-family:'Cairo',sans-serif;
+}
+.lang-btn.active{background:rgba(79,110,255,.15);color:var(--accent);border-color:var(--accent);}
+.nav-sec{
+  padding:12px 16px 4px;font-size:10px;color:var(--muted);
+  letter-spacing:2px;text-transform:uppercase;font-weight:700;flex-shrink:0;
+}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;padding:10px 18px;
+  cursor:pointer;transition:all .2s;position:relative;
+  font-size:13px;font-weight:600;color:var(--muted);
+  border:none;background:none;width:100%;text-align:right;
+  font-family:'Cairo',sans-serif;
+}
+.nav-btn:hover{color:var(--text);background:rgba(79,110,255,.08);}
+.nav-btn.active{color:var(--text);background:rgba(79,110,255,.12);}
+.nav-btn.active::before{
+  content:'';position:absolute;right:0;top:0;bottom:0;
+  width:3px;background:var(--accent);border-radius:2px 0 0 2px;
+}
+.ndot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.d-all  {background:var(--accent);box-shadow:0 0 6px var(--accent);}
+.d-chat {background:var(--chat);  box-shadow:0 0 6px var(--chat);}
+.d-video{background:var(--video); box-shadow:0 0 6px var(--video);}
+.d-code {background:var(--code);  box-shadow:0 0 6px var(--code);}
+.d-other{background:var(--other); box-shadow:0 0 6px var(--other);}
+.sb-install-wrap{
+  margin:10px 12px;padding:10px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(79,110,255,.12),rgba(162,89,255,.12));
+  border:1px solid rgba(79,110,255,.25);
+  display:none;align-items:center;gap:10px;cursor:pointer;transition:all .2s;
+}
+.sb-install-wrap:hover{background:linear-gradient(135deg,rgba(79,110,255,.22),rgba(162,89,255,.22));}
+.si-text{font-size:12px;font-weight:700;color:var(--accent);}
+.si-sub {font-size:10px;color:var(--muted);}
+.sb-foot{
+  margin-top:auto;padding:12px 16px;border-top:1px solid var(--border);
+  font-size:11px;color:var(--muted);text-align:center;flex-shrink:0;
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  border-bottom:1px solid var(--border);background:rgba(7,8,15,.88);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:50;
+}
+#ptitle{font-size:16px;font-weight:900;flex:1;letter-spacing:1px;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.search-box{
+  display:flex;align-items:center;background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;
+  padding:7px 11px;gap:7px;width:190px;
+}
+.search-box input{
+  background:none;border:none;outline:none;color:var(--text);
+  font-family:'Cairo',sans-serif;font-size:13px;width:100%;
+}
+.search-box input::placeholder{color:var(--muted);}
+.hamburger{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:9px 11px;cursor:pointer;display:flex;flex-direction:column;gap:5px;
+  transition:all .2s;flex-shrink:0;
+}
+.hamburger:hover{border-color:var(--accent);background:rgba(79,110,255,.1);}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text);border-radius:2px;}
+
+/* ── MAIN GRID ── */
+#grid-view{padding:16px 14px 100px;position:relative;z-index:1;}
+
+/* ── ACCORDION SECTION ── */
+.acc-section{margin-bottom:12px;border-radius:16px;overflow:hidden;border:1px solid var(--border);}
+
+.acc-header{
+  display:flex;align-items:center;gap:12px;padding:16px 18px;
+  cursor:pointer;background:var(--surface);
+  transition:background .2s;user-select:none;-webkit-user-select:none;
+  border:none;width:100%;text-align:right;font-family:'Cairo',sans-serif;
+}
+.acc-header:hover{background:var(--surface2);}
+.acc-header:active{background:rgba(79,110,255,.08);}
+
+.acc-cat-icon{
+  width:46px;height:46px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.acc-info{flex:1;text-align:right;}
+.acc-title{font-size:15px;font-weight:700;color:var(--text);}
+.acc-count{font-size:11px;color:var(--muted);margin-top:2px;}
+.acc-badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;flex-shrink:0;}
+.acc-arrow{
+  font-size:14px;color:var(--muted);flex-shrink:0;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+.acc-section.open .acc-arrow{transform:rotate(180deg);}
+
+/* badge colors */
+.badge-chat {background:rgba(0,229,255,.1); color:var(--chat); border:1px solid rgba(0,229,255,.2);}
+.badge-video{background:rgba(255,79,163,.1);color:var(--video);border:1px solid rgba(255,79,163,.2);}
+.badge-code {background:rgba(57,255,133,.1);color:var(--code); border:1px solid rgba(57,255,133,.2);}
+.badge-other{background:rgba(255,179,71,.1);color:var(--other);border:1px solid rgba(255,179,71,.2);}
+
+/* Accordion body */
+.acc-body{
+  max-height:0;overflow:hidden;
+  transition:max-height .4s cubic-bezier(.4,0,.2,1);
+  background:rgba(7,8,15,.6);
+}
+.acc-section.open .acc-body{max-height:2000px;}
+
+.cards-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+  gap:10px;padding:12px;
+}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:18px 10px 12px;cursor:pointer;
+  transition:all .22s cubic-bezier(.34,1.56,.64,1);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  animation:fadeUp .3s ease both;
+}
+.card:active{transform:scale(.96);}
+.card:hover{transform:translateY(-4px) scale(1.02);}
+.cc:hover{border-color:rgba(0,229,255,.5); box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 20px rgba(0,229,255,.18);}
+.cv:hover{border-color:rgba(255,79,163,.5);box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 20px rgba(255,79,163,.18);}
+.ck:hover{border-color:rgba(57,255,133,.5);box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 20px rgba(57,255,133,.18);}
+.co:hover{border-color:rgba(255,179,71,.5); box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 20px rgba(255,179,71,.18);}
+.card-ico{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.card-name{font-size:12px;font-weight:700;text-align:center;}
+.card-desc{font-size:10px;color:var(--muted);text-align:center;line-height:1.5;}
+.card-tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;letter-spacing:.5px;margin-top:auto;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card:nth-child(1){animation-delay:.02s}.card:nth-child(2){animation-delay:.04s}
+.card:nth-child(3){animation-delay:.06s}.card:nth-child(4){animation-delay:.08s}
+.card:nth-child(5){animation-delay:.10s}.card:nth-child(6){animation-delay:.12s}
+
+/* ── IFRAME VIEW ── */
+#iframe-view{
+  display:none;flex-direction:column;
+  position:fixed;inset:0;z-index:100;background:var(--bg);
+}
+#iframe-view.visible{display:flex;}
+.iframe-bar{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.ibtn{
+  background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  padding:7px 11px;border-radius:8px;cursor:pointer;
+  font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;
+  transition:all .2s;white-space:nowrap;text-decoration:none;display:inline-block;
+}
+.ibtn:hover{background:rgba(79,110,255,.15);border-color:var(--accent);}
+.ibtn:active{transform:scale(.96);}
+#iurl{
+  flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:6px 10px;color:var(--muted);font-size:11px;
+  direction:ltr;font-family:monospace;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+}
+#iname{font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+#site-frame{flex:1;border:none;width:100%;background:#fff;}
+#blocked-box{
+  display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:16px;
+  background:var(--surface);padding:30px 20px;flex:1;text-align:center;
+}
+#blocked-box.vis{display:flex;}
+.bi-icon{font-size:54px;}
+#b-name{font-size:18px;font-weight:700;}
+#b-msg{color:var(--muted);font-size:13px;max-width:300px;line-height:1.7;}
+.open-btn{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border:none;padding:12px 26px;border-radius:12px;cursor:pointer;
+  font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;
+  transition:all .2s;text-decoration:none;display:inline-block;
+}
+.open-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,110,255,.4);}
+.open-btn:active{transform:scale(.96);}
+
+.hidden{display:none!important;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- Install Banner -->
+<div id="install-banner">
+  <div class="ib-icon">🤖</div>
+  <div class="ib-text">
+    <strong id="ib-title">ثبّت AI-ZAK على هاتفك!</strong>
+    <span id="ib-sub">يعمل مثل تطبيق حقيقي</span>
+  </div>
+  <div class="ib-btns">
+    <button class="btn-install" id="btn-do">📲 تثبيت</button>
+    <button class="btn-dismiss" id="btn-no">لاحقاً</button>
+  </div>
+</div>
+
+<!-- Overlay -->
+<div id="overlay"></div>
+
+<!-- Sidebar -->
+<div id="sidebar">
+  <div class="sb-head">
+    <div>
+      <div class="logo-title">AI-ZAK</div>
+      <div class="logo-sub" id="lsub">بوابة الذكاء الاصطناعي</div>
+    </div>
+    <button class="sb-close" onclick="closeSB()">✕</button>
+  </div>
+  <div class="lang-row">
+    <button class="lang-btn active" onclick="setLang('ar',this)">العربية</button>
+    <button class="lang-btn"        onclick="setLang('en',this)">English</button>
+    <button class="lang-btn"        onclick="setLang('tr',this)">Türkçe</button>
+  </div>
+  <div class="nav-sec" id="ncat-label">التصنيفات</div>
+  <button class="nav-btn active" id="nav-all"   onclick="doFilter('all',  'nav-all'  )"><span class="ndot d-all"></span>  <span id="nl-all">🌐 جميع المواقع</span></button>
+  <button class="nav-btn"        id="nav-chat"  onclick="doFilter('chat', 'nav-chat' )"><span class="ndot d-chat"></span> <span id="nl-chat">🗨️ الدردشة</span></button>
+  <button class="nav-btn"        id="nav-video" onclick="doFilter('video','nav-video')"><span class="ndot d-video"></span><span id="nl-video">🎬 الفيديو</span></button>
+  <button class="nav-btn"        id="nav-code"  onclick="doFilter('code', 'nav-code' )"><span class="ndot d-code"></span> <span id="nl-code">💻 البرمجة</span></button>
+  <button class="nav-btn"        id="nav-other" onclick="doFilter('other','nav-other')"><span class="ndot d-other"></span><span id="nl-other">✨ أدوات أخرى</span></button>
+  <div class="sb-install-wrap" id="sb-inst" onclick="doInstall()">
+    <span style="font-size:20px">📲</span>
+    <div><div class="si-text" id="si-text">تثبيت التطبيق</div><div class="si-sub" id="si-sub">أضفه للشاشة الرئيسية</div></div>
+  </div>
+  <div class="sb-foot">AI-ZAK v1.0 — PWA</div>
+</div>
+
+<!-- Main -->
+<div id="main" style="position:relative;z-index:1;">
+  <div class="topbar">
+    <div id="ptitle">AI-ZAK</div>
+    <div class="search-box">
+      <span style="color:var(--muted)">🔍</span>
+      <input type="text" id="srch" oninput="doSearch(this.value)" placeholder="ابحث...">
+    </div>
+    <button class="hamburger" onclick="openSB()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div id="grid-view">
+    <!-- Accordion sections injected by JS -->
+  </div>
+</div>
+
+<!-- Iframe View -->
+<div id="iframe-view">
+  <div class="iframe-bar">
+    <button class="ibtn" id="back-btn" onclick="goBack()">← رجوع</button>
+    <div id="iurl"></div>
+    <div id="iname"></div>
+    <a class="ibtn" id="newtab-btn" href="#" target="_blank" rel="noopener noreferrer">↗ جديد</a>
+  </div>
+  <iframe id="site-frame"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation"
+    referrerpolicy="no-referrer">
+  </iframe>
+  <div id="blocked-box">
+    <div class="bi-icon" id="b-icon">🔒</div>
+    <div id="b-name"></div>
+    <p id="b-msg">هذا الموقع لا يدعم التضمين. اضغط للدخول المباشر.</p>
+    <a class="open-btn" id="b-open" href="#" target="_blank" rel="noopener noreferrer">🚀 فتح مباشرة</a>
+  </div>
+</div>
+
+<script>
+/* ══ SERVICE WORKER ══ */
+if('serviceWorker' in navigator){
+  var swCode="const C='aizak-v1';self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))));self.clients.claim();});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});";
+  var swBlob=new Blob([swCode],{type:'text/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob),{scope:'./'}).catch(function(){});
+}
+
+/* ══ TRANSLATIONS ══ */
+var T={
+  ar:{
+    lsub:'بوابة الذكاء الاصطناعي',ncat:'التصنيفات',
+    nlAll:'🌐 جميع المواقع',nlChat:'🗨️ الدردشة',nlVideo:'🎬 الفيديو',nlCode:'💻 البرمجة',nlOther:'✨ أدوات أخرى',
+    srch:'ابحث...',
+    sh:{chat:'🗨️ مواقع الدردشة والمحادثة',video:'🎬 تصميم وتوليد الفيديو',code:'💻 البرمجة والتطوير',other:'✨ أدوات ذكاء اصطناعي أخرى'},
+    tl:{chat:'دردشة',video:'فيديو',code:'برمجة',other:'أدوات'},
+    count:{chat:'12 موقع',video:'10 مواقع',code:'10 مواقع',other:'12 موقع'},
+    back:'← رجوع',newtab:'↗ جديد',
+    bmsg:'هذا الموقع لا يدعم التضمين. اضغط للدخول المباشر.',
+    bbtn:'🚀 فتح مباشرة',
+    ibTitle:'ثبّت AI-ZAK على هاتفك!',ibSub:'يعمل مثل تطبيق حقيقي',
+    ibInstall:'📲 تثبيت',ibLater:'لاحقاً',
+    siText:'تثبيت التطبيق',siSub:'أضفه للشاشة الرئيسية',
+    dir:'rtl',hlang:'ar'
+  },
+  en:{
+    lsub:'Your AI Gateway',ncat:'CATEGORIES',
+    nlAll:'🌐 All Sites',nlChat:'🗨️ Chat',nlVideo:'🎬 Video',nlCode:'💻 Coding',nlOther:'✨ Other Tools',
+    srch:'Search...',
+    sh:{chat:'🗨️ Chat & Conversation AI',video:'🎬 Video Generation & Editing',code:'💻 Coding & Development',other:'✨ Other AI Tools'},
+    tl:{chat:'Chat',video:'Video',code:'Code',other:'Tools'},
+    count:{chat:'12 sites',video:'10 sites',code:'10 sites',other:'12 sites'},
+    back:'← Back',newtab:'↗ New',
+    bmsg:'This site does not support embedding. Tap to open directly.',
+    bbtn:'🚀 Open Directly',
+    ibTitle:'Install AI-ZAK!',ibSub:'Works like a real app',
+    ibInstall:'📲 Install',ibLater:'Later',
+    siText:'Install App',siSub:'Add to home screen',
+    dir:'ltr',hlang:'en'
+  },
+  tr:{
+    lsub:'Yapay Zeka Ağ Geçidiniz',ncat:'KATEGORİLER',
+    nlAll:'🌐 Tüm Siteler',nlChat:'🗨️ Sohbet',nlVideo:'🎬 Video',nlCode:'💻 Kodlama',nlOther:'✨ Diğer Araçlar',
+    srch:'Ara...',
+    sh:{chat:'🗨️ Sohbet & Konuşma AI',video:'🎬 Video Oluşturma & Düzenleme',code:'💻 Kodlama & Geliştirme',other:'✨ Diğer AI Araçları'},
+    tl:{chat:'Sohbet',video:'Video',code:'Kod',other:'Araçlar'},
+    count:{chat:'12 site',video:'10 site',code:'10 site',other:'12 site'},
+    back:'← Geri',newtab:'↗ Yeni',
+    bmsg:'Bu site gömülmeyi desteklemiyor. Doğrudan açmak için dokunun.',
+    bbtn:'🚀 Doğrudan Aç',
+    ibTitle:"AI-ZAK'ı Kur!",ibSub:'Gerçek bir uygulama gibi',
+    ibInstall:'📲 Kur',ibLater:'Sonra',
+    siText:'Uygulamayı Kur',siSub:'Ana ekrana ekle',
+    dir:'ltr',hlang:'tr'
+  }
+};
+
+/* ══ SITES DATA ══ */
+var S={
+  chat:[
+    {name:'ChatGPT',    icon:'🤖',bg:'#10a37f22',color:'#10a37f',url:'https://chatgpt.com',
+     desc:{ar:'محادثة GPT-4o من OpenAI',en:'GPT-4o chat by OpenAI',tr:'OpenAI GPT-4o sohbeti'}},
+    {name:'Claude',     icon:'🧠',bg:'#cc785c22',color:'#cc785c',url:'https://claude.ai/new',
+     desc:{ar:'ذكاء Anthropic المتقدم',en:'Advanced AI by Anthropic',tr:'Anthropic yapay zekası'}},
+    {name:'Gemini',     icon:'♊',bg:'#4285f422',color:'#4285f4',url:'https://gemini.google.com/app',
+     desc:{ar:'ذكاء Google Gemini',en:'Google Gemini AI',tr:'Google Gemini yapay zekası'}},
+    {name:'Copilot',    icon:'🪟',bg:'#0078d422',color:'#0078d4',url:'https://copilot.microsoft.com',
+     desc:{ar:'مساعد Microsoft AI',en:'Microsoft AI assistant',tr:'Microsoft AI asistanı'}},
+    {name:'Grok',       icon:'⚡',bg:'#1da1f222',color:'#1da1f2',url:'https://grok.com',
+     desc:{ar:'ذكاء xAI من Elon Musk',en:'xAI by Elon Musk',tr:'Elon Musk xAI'}},
+    {name:'Perplexity', icon:'🔎',bg:'#20c79722',color:'#20c797',url:'https://www.perplexity.ai',
+     desc:{ar:'بحث بالذكاء الاصطناعي',en:'AI-powered search',tr:'AI destekli arama'}},
+    {name:'Meta AI',    icon:'🌀',bg:'#0668e122',color:'#0668e1',url:'https://www.meta.ai',
+     desc:{ar:'ذكاء Meta الاصطناعي',en:"Meta's AI assistant",tr:'Meta AI asistanı'}},
+    {name:'Mistral',    icon:'💨',bg:'#ff7a0022',color:'#ff7a00',url:'https://chat.mistral.ai',
+     desc:{ar:'نماذج مفتوحة المصدر',en:'Open-source AI models',tr:'Açık kaynaklı AI'}},
+    {name:'You.com',    icon:'🔵',bg:'#5f5fff22',color:'#5f5fff',url:'https://you.com',
+     desc:{ar:'محرك بحث ذكي',en:'AI-first search engine',tr:'AI odaklı arama'}},
+    {name:'Poe',        icon:'🦋',bg:'#7c3aed22',color:'#7c3aed',url:'https://poe.com',
+     desc:{ar:'منصة جميع روبوتات AI',en:'All AI chatbots in one',tr:'Tüm AI botları'}},
+    {name:'HuggingChat',icon:'🤗',bg:'#ff9d0022',color:'#ff9d00',url:'https://huggingface.co/chat',
+     desc:{ar:'دردشة مفتوحة المصدر',en:'Open-source AI chat',tr:'Açık kaynaklı sohbet'}},
+    {name:'Llama',      icon:'🦙',bg:'#0064dc22',color:'#0064dc',url:'https://www.llama.com',
+     desc:{ar:'نموذج Meta Llama',en:"Meta's Llama model",tr:'Meta Llama modeli'}}
+  ],
+  video:[
+    {name:'Sora',      icon:'🎥',bg:'#ff375022',color:'#ff3750',url:'https://sora.com',
+     desc:{ar:'توليد فيديو من OpenAI',en:'Video generation by OpenAI',tr:'OpenAI video oluşturma'}},
+    {name:'Runway',    icon:'🎞',bg:'#d946ef22',color:'#d946ef',url:'https://runwayml.com',
+     desc:{ar:'تحرير فيديو ذكي',en:'AI video editing & gen',tr:'AI ile video düzenleme'}},
+    {name:'Kling AI',  icon:'🌊',bg:'#06b6d422',color:'#06b6d4',url:'https://klingai.com',
+     desc:{ar:'فيديو احترافي',en:'Pro video by Kuaishou',tr:'Profesyonel video AI'}},
+    {name:'Pika Labs', icon:'⚡',bg:'#f59e0b22',color:'#f59e0b',url:'https://pika.art',
+     desc:{ar:'مقاطع فيديو سريعة',en:'Fast AI video clips',tr:'Hızlı AI video'}},
+    {name:'HeyGen',    icon:'🎙',bg:'#8b5cf622',color:'#8b5cf6',url:'https://www.heygen.com',
+     desc:{ar:'أفاتار فيديو AI',en:'AI avatar video',tr:'AI avatar videosu'}},
+    {name:'Synthesia', icon:'🎭',bg:'#ec489922',color:'#ec4899',url:'https://www.synthesia.io',
+     desc:{ar:'فيديو مع شخصيات AI',en:'AI character videos',tr:'AI karakter videoları'}},
+    {name:'Luma AI',   icon:'🌟',bg:'#10b98122',color:'#10b981',url:'https://lumalabs.ai/dream-machine',
+     desc:{ar:'Dream Machine للفيديو',en:'Dream Machine video gen',tr:'Dream Machine video'}},
+    {name:'Invideo AI',icon:'🎬',bg:'#f9731622',color:'#f97316',url:'https://invideo.io/make/ai-video-generator',
+     desc:{ar:'فيديو من نص',en:'Text-to-video generator',tr:'Metinden video'}},
+    {name:'Descript',  icon:'✂️',bg:'#6366f122',color:'#6366f1',url:'https://www.descript.com',
+     desc:{ar:'تحرير فيديو وبودكاست',en:'Video & podcast editor',tr:'Video & podcast'}},
+    {name:'CapCut AI', icon:'🎵',bg:'#ff1f7122',color:'#ff1f71',url:'https://www.capcut.com',
+     desc:{ar:'تحرير فيديو ذكي',en:'AI video editing',tr:'AI video düzenleme'}}
+  ],
+  code:[
+    {name:'GitHub Copilot',icon:'🐙',bg:'#21262d',color:'#79c0ff',url:'https://github.com/copilot',
+     desc:{ar:'مساعد برمجة من GitHub',en:'GitHub AI coding assistant',tr:'GitHub AI asistanı'}},
+    {name:'Cursor',        icon:'⌨️',bg:'#4f6eff22',color:'#4f6eff',url:'https://cursor.com',
+     desc:{ar:'محرر كود ذكي',en:'AI-first code editor',tr:'AI öncelikli editör'}},
+    {name:'Replit AI',     icon:'🔄',bg:'#f2620722',color:'#f26207',url:'https://replit.com',
+     desc:{ar:'برمجة سحابية ذكية',en:'Smart cloud coding',tr:'Akıllı bulut kodlama'}},
+    {name:'v0.dev',        icon:'🔷',bg:'#ffffff0a',color:'#aaaaaa',url:'https://v0.dev',
+     desc:{ar:'توليد UI من Vercel',en:'UI generation by Vercel',tr:'Vercel UI oluşturma'}},
+    {name:'Bolt.new',      icon:'⚡',bg:'#6d28d922',color:'#a78bfa',url:'https://bolt.new',
+     desc:{ar:'بناء تطبيقات بالذكاء الاصطناعي',en:'Build apps with AI',tr:'AI ile uygulama oluştur'}},
+    {name:'Windsurf',      icon:'🏄',bg:'#0ea5e922',color:'#0ea5e9',url:'https://windsurf.com',
+     desc:{ar:'IDE ذكي من Codeium',en:'Smart IDE by Codeium',tr:'Codeium akıllı IDE'}},
+    {name:'Lovable',       icon:'💜',bg:'#8b5cf622',color:'#c4b5fd',url:'https://lovable.dev',
+     desc:{ar:'بناء تطبيقات ويب بالكلام',en:'Build web apps by talking',tr:'Konuşarak uygulama'}},
+    {name:'Tabnine',       icon:'🔮',bg:'#6366f122',color:'#818cf8',url:'https://www.tabnine.com',
+     desc:{ar:'إكمال الكود الذكي',en:'Smart code completion',tr:'Akıllı kod tamamlama'}},
+    {name:'Codeium',       icon:'💚',bg:'#10b98122',color:'#34d399',url:'https://codeium.com',
+     desc:{ar:'مساعد برمجة مجاني',en:'Free AI coding assistant',tr:'Ücretsiz AI asistanı'}},
+    {name:'Pieces',        icon:'🧩',bg:'#f59e0b22',color:'#fbbf24',url:'https://pieces.app',
+     desc:{ar:'إدارة مقتطفات الكود',en:'AI code snippet manager',tr:'AI kod yöneticisi'}}
+  ],
+  other:[
+    {name:'Midjourney',      icon:'🎨',bg:'#7c3aed22',color:'#a78bfa',url:'https://www.midjourney.com',
+     desc:{ar:'توليد صور فنية مذهلة',en:'Amazing AI art generation',tr:'Muhteşem AI sanatı'}},
+    {name:'DALL-E 3',        icon:'🖼',bg:'#10a37f22',color:'#10a37f',url:'https://chatgpt.com/?q=generate+image',
+     desc:{ar:'توليد صور من OpenAI',en:'Image generation by OpenAI',tr:'OpenAI görsel oluşturma'}},
+    {name:'Stable Diffusion',icon:'🌈',bg:'#f9731622',color:'#fb923c',url:'https://stablediffusionweb.com',
+     desc:{ar:'توليد صور مفتوح المصدر',en:'Open-source image gen',tr:'Açık kaynaklı görsel'}},
+    {name:'ElevenLabs',      icon:'🎤',bg:'#f59e0b22',color:'#fbbf24',url:'https://elevenlabs.io',
+     desc:{ar:'توليد صوت بالذكاء الاصطناعي',en:'AI voice generation',tr:'AI ses oluşturma'}},
+    {name:'Ideogram',        icon:'✍️',bg:'#ec489922',color:'#f472b6',url:'https://ideogram.ai',
+     desc:{ar:'نصوص داخل الصور',en:'Text inside AI images',tr:'Görsellerde metin'}},
+    {name:'Adobe Firefly',   icon:'🔥',bg:'#ff375022',color:'#ff6b6b',url:'https://firefly.adobe.com',
+     desc:{ar:'AI إبداعي من Adobe',en:'Creative AI by Adobe',tr:'Adobe yaratıcı AI'}},
+    {name:'Canva AI',        icon:'🎨',bg:'#06b6d422',color:'#22d3ee',url:'https://www.canva.com',
+     desc:{ar:'تصميم ذكي سحابي',en:'Smart cloud design',tr:'Akıllı tasarım'}},
+    {name:'Notion AI',       icon:'📝',bg:'#ffffff12',color:'#cccccc',url:'https://www.notion.so',
+     desc:{ar:'كتابة ذكية في Notion',en:'Smart writing in Notion',tr:'Notion akıllı yazma'}},
+    {name:'Gamma',           icon:'📊',bg:'#8b5cf622',color:'#c4b5fd',url:'https://gamma.app',
+     desc:{ar:'عروض تقديمية بالذكاء الاصطناعي',en:'AI-powered presentations',tr:'AI sunumlar'}},
+    {name:'Jasper',          icon:'📄',bg:'#d946ef22',color:'#e879f9',url:'https://www.jasper.ai',
+     desc:{ar:'كتابة تسويقية بالذكاء الاصطناعي',en:'AI marketing copy',tr:'AI pazarlama metni'}},
+    {name:'Copy.ai',         icon:'✏️',bg:'#4f6eff22',color:'#818cf8',url:'https://www.copy.ai',
+     desc:{ar:'توليد محتوى تلقائي',en:'Automated content generation',tr:'Otomatik içerik'}},
+    {name:'Hugging Face',    icon:'🤗',bg:'#ff9d0022',color:'#fbbf24',url:'https://huggingface.co',
+     desc:{ar:'منصة نماذج الذكاء الاصطناعي',en:'AI model hub',tr:'AI model merkezi'}}
+  ]
+};
+
+/* ══ CATEGORY META ══ */
+var CAT_META={
+  chat: {icon:'🗨️',iconBg:'rgba(0,229,255,.12)',iconColor:'var(--chat)',  badgeCls:'badge-chat', cardCls:'cc'},
+  video:{icon:'🎬',iconBg:'rgba(255,79,163,.12)',iconColor:'var(--video)', badgeCls:'badge-video',cardCls:'cv'},
+  code: {icon:'💻',iconBg:'rgba(57,255,133,.12)',iconColor:'var(--code)',  badgeCls:'badge-code', cardCls:'ck'},
+  other:{icon:'✨',iconBg:'rgba(255,179,71,.12)', iconColor:'var(--other)', badgeCls:'badge-other',cardCls:'co'}
+};
+var TAG_COLOR={chat:'var(--chat)',video:'var(--video)',code:'var(--code)',other:'var(--other)'};
+var TAG_BG={chat:'rgba(0,229,255,.1)',video:'rgba(255,79,163,.1)',code:'rgba(57,255,133,.1)',other:'rgba(255,179,71,.1)'};
+
+/* ══ STATE ══ */
+var lang='ar', curFilter='all', blockTimer=null, deferredPrompt=null;
+var openSections={chat:false,video:false,code:false,other:false};
+
+/* ══ PWA INSTALL ══ */
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').classList.add('show');
+  document.getElementById('sb-inst').style.display='flex';
+});
+window.addEventListener('appinstalled',function(){
+  deferredPrompt=null;
+  document.getElementById('install-banner').classList.remove('show');
+  document.getElementById('sb-inst').style.display='none';
+});
+function doInstall(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(r){
+    if(r.outcome==='accepted'){
+      document.getElementById('install-banner').classList.remove('show');
+      document.getElementById('sb-inst').style.display='none';
+    }
+    deferredPrompt=null;
+  });
+}
+document.getElementById('btn-do').addEventListener('click',doInstall);
+document.getElementById('btn-no').addEventListener('click',function(){
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+/* ══ SIDEBAR ══ */
+function openSB(){
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeSB(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+document.getElementById('overlay').addEventListener('click',closeSB);
+
+/* ══ ACCORDION TOGGLE ══ */
+function toggleSection(cat){
+  openSections[cat]=!openSections[cat];
+  var sec=document.getElementById('acc-'+cat);
+  if(sec){
+    if(openSections[cat]) sec.classList.add('open');
+    else sec.classList.remove('open');
+  }
+}
+
+/* ══ BUILD ACCORDION ══ */
+function buildAccordion(cat,sites){
+  var t=T[lang];
+  var m=CAT_META[cat];
+  var sec=document.createElement('div');
+  sec.className='acc-section'+(openSections[cat]?' open':'');
+  sec.id='acc-'+cat;
+
+  // Header
+  var hdr=document.createElement('button');
+  hdr.className='acc-header';
+  hdr.setAttribute('aria-expanded', openSections[cat]?'true':'false');
+  hdr.onclick=function(){ toggleSection(cat); this.setAttribute('aria-expanded',openSections[cat]?'true':'false'); };
+  hdr.innerHTML=
+    '<div class="acc-cat-icon" style="background:'+m.iconBg+';color:'+m.iconColor+'">'+m.icon+'</div>'+
+    '<div class="acc-info">'+
+      '<div class="acc-title" id="at-'+cat+'">'+t.sh[cat]+'</div>'+
+      '<div class="acc-count" id="ac-'+cat+'">'+t.count[cat]+'</div>'+
+    '</div>'+
+    '<span class="acc-badge '+m.badgeCls+'" id="ab-'+cat+'">'+cat.toUpperCase()+'</span>'+
+    '<span class="acc-arrow">▼</span>';
+  sec.appendChild(hdr);
+
+  // Body
+  var body=document.createElement('div');
+  body.className='acc-body';
+  var grid=document.createElement('div');
+  grid.className='cards-grid';
+  grid.id='g-'+cat;
+  sites.forEach(function(s){ grid.appendChild(mkCard(s,cat)); });
+  body.appendChild(grid);
+  sec.appendChild(body);
+  return sec;
+}
+
+/* ══ CARD ══ */
+function mkCard(site,cat){
+  var m=CAT_META[cat];
+  var el=document.createElement('div');
+  el.className='card '+m.cardCls;
+  el.onclick=function(){ openSite(site); };
+  el.innerHTML=
+    '<div class="card-ico" style="background:'+site.bg+';color:'+site.color+';border:1px solid '+site.color+'22">'+site.icon+'</div>'+
+    '<div class="card-name">'+site.name+'</div>'+
+    '<div class="card-desc">'+site.desc[lang]+'</div>'+
+    '<div class="card-tag" style="background:'+TAG_BG[cat]+';color:'+TAG_COLOR[cat]+';border:1px solid '+TAG_COLOR[cat]+'33">'+T[lang].tl[cat]+'</div>';
+  return el;
+}
+
+/* ══ RENDER ══ */
+function rebuildAll(){
+  var gv=document.getElementById('grid-view');
+  gv.innerHTML='';
+  var cats=(curFilter==='all')?['chat','video','code','other']:[curFilter];
+  cats.forEach(function(cat){
+    var sites=S[cat];
+    gv.appendChild(buildAccordion(cat,sites));
+  });
+  updateSidebarTexts();
+}
+
+/* ══ UPDATE TEXTS ══ */
+function updateSidebarTexts(){
+  var t=T[lang];
+  document.getElementById('lsub').textContent=t.lsub;
+  document.getElementById('ncat-label').textContent=t.ncat;
+  document.getElementById('nl-all').textContent=t.nlAll;
+  document.getElementById('nl-chat').textContent=t.nlChat;
+  document.getElementById('nl-video').textContent=t.nlVideo;
+  document.getElementById('nl-code').textContent=t.nlCode;
+  document.getElementById('nl-other').textContent=t.nlOther;
+  var srch=document.getElementById('srch');
+  srch.placeholder=t.srch;
+  srch.style.direction=t.dir;
+  document.getElementById('back-btn').textContent=t.back;
+  document.getElementById('newtab-btn').textContent=t.newtab;
+  document.getElementById('b-msg').textContent=t.bmsg;
+  document.getElementById('b-open').textContent=t.bbtn;
+  document.getElementById('ib-title').textContent=t.ibTitle;
+  document.getElementById('ib-sub').textContent=t.ibSub;
+  document.getElementById('btn-do').textContent=t.ibInstall;
+  document.getElementById('btn-no').textContent=t.ibLater;
+  document.getElementById('si-text').textContent=t.siText;
+  document.getElementById('si-sub').textContent=t.siSub;
+}
+
+/* ══ LANGUAGE ══ */
+function setLang(l,btn){
+  lang=l;
+  document.documentElement.lang=T[l].hlang;
+  document.documentElement.dir=T[l].dir;
+  document.querySelectorAll('.lang-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  rebuildAll();
+}
+
+/* ══ FILTER ══ */
+function doFilter(f,btnId){
+  curFilter=f;
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  var ab=document.getElementById(btnId);
+  if(ab) ab.classList.add('active');
+  document.getElementById('srch').value='';
+  rebuildAll();
+  closeSB();
+}
+
+/* ══ SEARCH ══ */
+function doSearch(q){
+  q=q.trim().toLowerCase();
+  var gv=document.getElementById('grid-view');
+  gv.innerHTML='';
+  var cats=(curFilter==='all')?['chat','video','code','other']:[curFilter];
+  cats.forEach(function(cat){
+    var filtered=S[cat].filter(function(s){
+      return s.name.toLowerCase().includes(q)||s.desc[lang].toLowerCase().includes(q);
+    });
+    if(filtered.length>0){
+      var sec=buildAccordion(cat,filtered);
+      // auto-open when searching
+      sec.classList.add('open');
+      openSections[cat]=true;
+      gv.appendChild(sec);
+    }
+  });
+  if(!gv.innerHTML){
+    gv.innerHTML='<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px">🔍 لا توجد نتائج</div>';
+  }
+}
+
+/* ══ OPEN SITE ══ */
+function openSite(site){
+  if(blockTimer!==null){clearTimeout(blockTimer);blockTimer=null;}
+  var iview=document.getElementById('iframe-view');
+  var frame=document.getElementById('site-frame');
+  var bb=document.getElementById('blocked-box');
+  frame.src='about:blank';
+  frame.style.display='block';
+  bb.classList.remove('vis');
+  bb.style.display='none';
+  document.getElementById('iname').textContent=site.icon+' '+site.name;
+  document.getElementById('iurl').textContent=site.url;
+  document.getElementById('newtab-btn').href=site.url;
+  document.getElementById('b-open').href=site.url;
+  document.getElementById('b-name').textContent=site.name;
+  document.getElementById('b-icon').textContent=site.icon;
+  iview.classList.add('visible');
+  frame.src=site.url;
+  blockTimer=setTimeout(function(){
+    blockTimer=null;
+    if(!iview.classList.contains('visible'))return;
+    try{
+      var doc=frame.contentDocument;
+      if(doc&&doc.body&&doc.body.innerHTML.length>10)return;
+      showBlocked();
+    }catch(e){
+      /* cross-origin = loaded fine */
+    }
+  },3000);
+  frame.onerror=function(){
+    if(blockTimer!==null){clearTimeout(blockTimer);blockTimer=null;}
+    showBlocked();
+  };
+}
+
+function showBlocked(){
+  document.getElementById('site-frame').style.display='none';
+  var b=document.getElementById('blocked-box');
+  b.style.display='flex';
+  b.classList.add('vis');
+}
+
+function goBack(){
+  if(blockTimer!==null){clearTimeout(blockTimer);blockTimer=null;}
+  var frame=document.getElementById('site-frame');
+  frame.src='about:blank';
+  frame.style.display='block';
+  var b=document.getElementById('blocked-box');
+  b.style.display='none';
+  b.classList.remove('vis');
+  document.getElementById('iframe-view').classList.remove('visible');
+}
+
+/* ══ INIT ══ */
+rebuildAll();
+</script>
+</body>
+</html>
